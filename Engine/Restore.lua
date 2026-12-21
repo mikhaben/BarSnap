@@ -189,7 +189,9 @@ end
 
 local SAFETY_MAX = 10
 
-local function PlaceWithRetry(slot, action, attempt, callback)
+local applyGeneration = 0
+
+local function PlaceWithRetry(slot, action, attempt, callback, generation)
     attempt = attempt or 1
 
     if attempt > SAFETY_MAX then
@@ -204,11 +206,11 @@ local function PlaceWithRetry(slot, action, attempt, callback)
 
     if attempt < NS.RETRY_MAX then
         C_Timer.After(NS.RETRY_INTERVAL, function()
-            if InCombatLockdown() then
+            if InCombatLockdown() or generation ~= applyGeneration then
                 if callback then callback(false) end
                 return
             end
-            PlaceWithRetry(slot, action, attempt + 1, callback)
+            PlaceWithRetry(slot, action, attempt + 1, callback, generation)
         end)
     else
         if callback then callback(false) end
@@ -278,6 +280,9 @@ function NS.ApplyPreset(preset)
         return
     end
 
+    applyGeneration = applyGeneration + 1
+    local generation = applyGeneration
+
     mountCache = BuildMountCache()
     flyoutCache = BuildFlyoutCache()
     BuildMacroCaches()
@@ -289,6 +294,7 @@ function NS.ApplyPreset(preset)
     local function onComplete()
         pending = pending - 1
         if pending > 0 then return end
+        if generation ~= applyGeneration then return end
 
         mountCache = nil
         flyoutCache = nil
@@ -316,7 +322,7 @@ function NS.ApplyPreset(preset)
                 if success then placed = placed + 1
                 else skipped = skipped + 1 end
                 onComplete()
-            end)
+            end, generation)
         end
     end
 

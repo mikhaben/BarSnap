@@ -21,11 +21,11 @@ preset has enabled.
 
 - [NS.RequestApplyPreset](../../UI/EditorFrame.lua#L201): the combat guard, then the special-bar
   popup or a direct apply.
-- [NS.GetAffectedSpecialBars](../../Engine/Restore.lua#L235): which of bars 7-12 the apply would
+- [NS.GetAffectedSpecialBars](../../Engine/Restore.lua#L237): which of bars 7-12 the apply would
   really change.
-- [NS.ApplyPreset](../../Engine/Restore.lua#L273): the per-slot walk, per-apply caches and the
+- [NS.ApplyPreset](../../Engine/Restore.lua#L275): the per-slot walk, per-apply caches and the
   summary message.
-- [SlotAction](../../Engine/Restore.lua#L226): bar filter first, then category filter.
+- [SlotAction](../../Engine/Restore.lua#L228): bar filter first, then category filter.
 - [NS.FindMacroIndex](../../Engine/Restore.lua#L34): the macro lookup chain.
 
 ## How to prove it
@@ -71,6 +71,8 @@ Automated: none.
 - Retries stop at `NS.RETRY_MAX`, under a hard ceiling that holds even if that constant is wrong,
   and stop if combat starts. The summary waits for every retry, so it can print a moment after the
   click.
+- A second apply while the first still has retries pending cancels those retries, so a late retry
+  cannot overwrite the newer preset's slot. The cancelled apply prints no summary.
 - The popup keeps a reference to the preset and checks on `Yes` that it is still in the active
   scope's list. A preset deleted, or a scope switched, while the popup was open is not applied.
 - A bar counts for the popup only when its filter is on and the apply would place an action or
