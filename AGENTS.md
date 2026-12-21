@@ -10,8 +10,9 @@ per-character, and filter what they restore by action category and by bar. Retai
 
 - `./check.sh` — must pass before a commit. It runs `luacheck .` (config in `.luacheckrc`: a new
   WoW API the addon reads goes in `read_globals`, a global it writes goes in `globals`), the
-  no-comments rule (`ast-grep scan`, rule in `lint-rules/`) and the 1000-line cap per Lua file.
-  Needs `brew install luacheck ast-grep`.
+  `ast-grep scan` rules in `lint-rules/` (no comments; no globals retail removed, so when a patch
+  removes one the addon used, add it to `no-removed-wow-globals.yml` with its `C_` replacement)
+  and the 1000-line cap per Lua file. Needs `brew install luacheck ast-grep`.
 - `./build.sh` — versioned zip in `build/`.
 - `./deploy-local.sh` — build and install into the local AddOns folder (`WOW_ADDONS_DIR` in the
   gitignored `.env`, template `.env.example`).

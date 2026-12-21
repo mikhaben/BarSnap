@@ -66,10 +66,7 @@ function NS.SetupTooltip(frame, title, bodyText, r, g, b)
 end
 
 local function ReadVersion()
-    local fn = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
-    if fn then
-        return fn(AddonName, "Version")
-    end
+    return C_AddOns.GetAddOnMetadata(AddonName, "Version")
 end
 
 local function ValidatePresets(presets)
