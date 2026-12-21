@@ -102,6 +102,16 @@ local function ValidatePresets(presets)
             if type(preset.actions) ~= "table" then
                 preset.actions = {}
             end
+            local dropped = 0
+            for slot, action in pairs(preset.actions) do
+                if type(action) ~= "table" then
+                    preset.actions[slot] = nil
+                    dropped = dropped + 1
+                end
+            end
+            if dropped > 0 then
+                NS.Warn("Dropped " .. dropped .. " corrupt slot(s) from preset '" .. preset.name .. "'")
+            end
             if preset.preserveLayout == nil then
                 preset.preserveLayout = false
             end
@@ -113,20 +123,22 @@ local function ValidatePresets(presets)
     return valid
 end
 
-local function InitializeDatabase()
-    if not BarSnapDB then
-        BarSnapDB = NS.DeepCopy(NS.defaults)
-    else
-        BarSnapDB = MergeDefaults(BarSnapDB, NS.defaults)
+local function LoadSaved(saved, defaults)
+    if type(saved) == "table" then
+        return MergeDefaults(saved, defaults)
     end
+    if saved ~= nil then
+        NS.Warn("Saved data was corrupt (not a table) — resetting")
+    end
+    return NS.DeepCopy(defaults)
+end
+
+local function InitializeDatabase()
+    BarSnapDB = LoadSaved(BarSnapDB, NS.defaults)
     NS.db = BarSnapDB
     NS.db.presets = ValidatePresets(NS.db.presets)
 
-    if not BarSnapCharDB then
-        BarSnapCharDB = NS.DeepCopy(NS.charDefaults)
-    else
-        BarSnapCharDB = MergeDefaults(BarSnapCharDB, NS.charDefaults)
-    end
+    BarSnapCharDB = LoadSaved(BarSnapCharDB, NS.charDefaults)
     NS.charDb = BarSnapCharDB
     NS.charDb.presets = ValidatePresets(NS.charDb.presets)
 
