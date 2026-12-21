@@ -74,8 +74,16 @@ local function ValidatePresets(presets)
         NS.Warn("Preset store was corrupt (not a table) — resetting")
         return {}
     end
+    local indexes = {}
+    for key in pairs(presets) do
+        if type(key) == "number" and key >= 1 and key == math.floor(key) then
+            indexes[#indexes + 1] = key
+        end
+    end
+    table.sort(indexes)
     local valid = {}
-    for i, preset in ipairs(presets) do
+    for _, i in ipairs(indexes) do
+        local preset = presets[i]
         if type(preset) == "table" and type(preset.name) == "string" and preset.name ~= ""
             and type(preset.actions) == "table" then
             if type(preset.filters) ~= "table" then
