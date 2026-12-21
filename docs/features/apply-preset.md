@@ -21,11 +21,11 @@ preset has enabled.
 
 - [NS.RequestApplyPreset](../../UI/EditorFrame.lua#L201): the combat guard, then the special-bar
   popup or a direct apply.
-- [NS.GetAffectedSpecialBars](../../Engine/Restore.lua#L218): which of bars 7-12 the apply would
+- [NS.GetAffectedSpecialBars](../../Engine/Restore.lua#L235): which of bars 7-12 the apply would
   really change.
-- [NS.ApplyPreset](../../Engine/Restore.lua#L256): the per-slot walk, per-apply caches and the
+- [NS.ApplyPreset](../../Engine/Restore.lua#L273): the per-slot walk, per-apply caches and the
   summary message.
-- [SlotAction](../../Engine/Restore.lua#L209): bar filter first, then category filter.
+- [SlotAction](../../Engine/Restore.lua#L226): bar filter first, then category filter.
 - [NS.FindMacroIndex](../../Engine/Restore.lua#L34): the macro lookup chain.
 
 ## How to prove it

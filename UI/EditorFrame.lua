@@ -23,7 +23,7 @@ local function GetActionIcon(action)
         local _, _, icon = C_ToyBox.GetToyInfo(id)
         return icon
     elseif t == "flyout" and id then
-        return C_Spell and C_Spell.GetSpellTexture(id)
+        return NS.GetFlyoutIcon(id)
     elseif t == "equipmentset" and action.name and C_EquipmentSet then
         local setID = C_EquipmentSet.GetEquipmentSetID(action.name)
         if setID then
@@ -31,7 +31,7 @@ local function GetActionIcon(action)
             return icon
         end
     elseif t == "summonpet" and id and C_PetJournal then
-        local _, _, _, _, _, _, _, _, _, petIcon = C_PetJournal.GetPetInfoByPetID(id)
+        local _, _, _, _, _, _, _, _, petIcon = C_PetJournal.GetPetInfoByPetID(id)
         return petIcon
     end
     return nil

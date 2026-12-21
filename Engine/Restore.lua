@@ -64,9 +64,8 @@ local function BuildMountCache()
     return cache
 end
 
-local function BuildFlyoutCache()
-    local cache = {}
-    if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines) then return cache end
+local function ForEachSpellBookFlyout(visit)
+    if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines) then return end
     local numTabs = C_SpellBook.GetNumSpellBookSkillLines() or 0
     for tab = 1, numTabs do
         local tabInfo = C_SpellBook.GetSpellBookSkillLineInfo(tab)
@@ -74,12 +73,30 @@ local function BuildFlyoutCache()
             for i = tabInfo.itemIndexOffset + 1, tabInfo.itemIndexOffset + tabInfo.numSpellBookItems do
                 local itemInfo = C_SpellBook.GetSpellBookItemInfo(i, Enum.SpellBookSpellBank.Player)
                 if itemInfo and itemInfo.itemType == Enum.SpellBookItemType.Flyout then
-                    cache[itemInfo.actionID] = i
+                    if visit(itemInfo, i) then return end
                 end
             end
         end
     end
+end
+
+local function BuildFlyoutCache()
+    local cache = {}
+    ForEachSpellBookFlyout(function(itemInfo, index)
+        cache[itemInfo.actionID] = index
+    end)
     return cache
+end
+
+function NS.GetFlyoutIcon(flyoutID)
+    local icon = nil
+    ForEachSpellBookFlyout(function(itemInfo)
+        if itemInfo.actionID == flyoutID then
+            icon = itemInfo.iconID
+            return true
+        end
+    end)
+    return icon
 end
 
 local function PlaceActionImpl(slot, action)
