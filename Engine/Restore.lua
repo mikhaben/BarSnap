@@ -211,7 +211,7 @@ local function SlotAction(preset, slot, bar)
     local action = preset.actions[slot]
     if not action then return nil end
     local fk = NS.TYPE_MAP[action.type]
-    if fk and preset.filters and preset.filters[fk] == false then return nil end
+    if fk and preset.filters and preset.filters[fk] == false then return LEAVE_SLOT_UNTOUCHED end
     return action
 end
 
@@ -240,7 +240,7 @@ function NS.GetAffectedSpecialBars(preset)
 
             if not affects and not preset.preserveLayout then
                 for slot = slotMin, slotMax do
-                    if GetActionInfo(slot) then affects = true; break end
+                    if not (preset.actions and preset.actions[slot]) and GetActionInfo(slot) then affects = true; break end
                 end
             end
 

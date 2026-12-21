@@ -38,8 +38,8 @@ Preconditions: a preset saved per [Save a preset](save-preset.md); out of combat
   The slot is empty afterwards. Repeat with it on: the extra spell stays.
 - **Disabled bar.** Turn off `Bar 3` in the editor, change bar 3, apply. Bar 3 is untouched, even
   with `Keep unlisted slots` off.
-- **Category.** Turn off `Macros` and apply. No macro is placed, and the slots the preset saved
-  with a macro are cleared unless `Keep unlisted slots` is on.
+- **Category.** Put a spell in a slot the preset saved with a macro, turn off `Macros` and apply
+  with `Keep unlisted slots` off. No macro is placed and the spell stays in that slot.
 - **Macro rename.** Rename a saved macro in `/macro` without changing its body, remove it from the
   bar, apply. The renamed macro returns to its slot.
 - **Unavailable.** Save a preset with an item, drop the item from your bags, apply. Chat prints
@@ -56,9 +56,8 @@ Automated: none.
 
 ## Gotchas
 
-- A disabled category is not the same as a disabled bar. Its saved slots are cleared when `Keep
-  unlisted slots` is off, like slots the preset never had; only a disabled bar is left untouched.
-- A disabled bar returns `LEAVE_SLOT_UNTOUCHED`, which is neither placed nor cleared. Legacy-preset
+- A disabled bar and the saved slots of a disabled category both return `LEAVE_SLOT_UNTOUCHED`,
+  which is neither placed nor cleared, whatever `Keep unlisted slots` says. Legacy-preset
   migration depends on this: it turns bars above 6 off rather than guess at slots it never scanned.
 - Mount and flyout caches live for one apply and are cleared when the last retry resolves, so the
   mount journal can refilter afterwards. The macro caches build lazily, so `NS.FindMacroIndex` also
