@@ -76,7 +76,7 @@ local function ValidatePresets(presets)
     end
     local indexes = {}
     for key in pairs(presets) do
-        if type(key) == "number" and key >= 1 and key == math.floor(key) then
+        if type(key) == "number" and key >= 1 and key < math.huge and key == math.floor(key) then
             indexes[#indexes + 1] = key
         end
     end
