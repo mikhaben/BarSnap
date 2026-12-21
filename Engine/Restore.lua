@@ -235,37 +235,18 @@ local function SlotAction(preset, slot, bar)
 end
 
 function NS.GetAffectedSpecialBars(preset)
-    if not preset or not preset.barFilters then return nil end
+    if not preset or not preset.barFilters or not preset.actions then return nil end
 
     local affected = nil
     for bar = 7, 12 do
-        if preset.barFilters[bar] ~= false then
-            local slotMin = (bar - 1) * NS.SLOTS_PER_BAR + 1
-            local slotMax = bar * NS.SLOTS_PER_BAR
-            local affects = false
-
-            if preset.actions then
-                for slot = slotMin, slotMax do
-                    local action = preset.actions[slot]
-                    if action then
-                        local fk = NS.TYPE_MAP[action.type]
-                        if not (fk and preset.filters and preset.filters[fk] == false) then
-                            affects = true
-                            break
-                        end
-                    end
-                end
-            end
-
-            if not affects and not preset.preserveLayout then
-                for slot = slotMin, slotMax do
-                    if not (preset.actions and preset.actions[slot]) and GetActionInfo(slot) then affects = true; break end
-                end
-            end
-
-            if affects then
+        for slot = (bar - 1) * NS.SLOTS_PER_BAR + 1, bar * NS.SLOTS_PER_BAR do
+            local outcome = SlotAction(preset, slot, bar)
+            local places = outcome ~= nil and outcome ~= LEAVE_SLOT_UNTOUCHED
+            local clears = outcome == nil and not preset.preserveLayout and GetActionInfo(slot) ~= nil
+            if places or clears then
                 affected = affected or {}
                 affected[#affected + 1] = bar
+                break
             end
         end
     end

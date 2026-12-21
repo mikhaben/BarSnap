@@ -22,7 +22,7 @@ preset has enabled.
 - [NS.RequestApplyPreset](../../UI/EditorFrame.lua#L201): the combat guard, then the special-bar
   popup or a direct apply.
 - [NS.GetAffectedSpecialBars](../../Engine/Restore.lua#L237): which of bars 7-12 the apply would
-  really change.
+  place an action on or clear, decided per slot by `SlotAction` like the apply itself.
 - [NS.ApplyPreset](../../Engine/Restore.lua#L275): the per-slot walk, per-apply caches and the
   summary message.
 - [SlotAction](../../Engine/Restore.lua#L228): bar filter first, then category filter.
@@ -46,7 +46,8 @@ Preconditions: a preset saved per [Save a preset](save-preset.md); out of combat
   `... placed, 1 skipped (unavailable)`.
 - **Special-bar popup.** Turn on `Bar 11 (Dragonriding)` for a preset whose bar 11 differs from the
   current one, apply. A popup reads `Applying '<name>' will modify: Bar 11 (Dragonriding).`; `No`
-  changes nothing, `Yes` applies. With bar 11 already matching, no popup appears.
+  changes nothing, `Yes` applies. With bar 11 off, or with `Keep unlisted slots` on and no bar 11
+  actions saved, no popup appears.
 - **Combat.** Apply during combat with a training dummy. Chat warns `Leave combat first` and no bar
   changes.
 - **Proof.** `/bs debug` output before and after, from the chat log (see
@@ -76,5 +77,5 @@ Automated: none.
 - The popup keeps a reference to the preset and checks on `Yes` that it is still in the active
   scope's list. A preset deleted, or a scope switched, while the popup was open is not applied.
 - A bar counts for the popup only when its filter is on and the apply would place an action or
-  clear a non-empty slot, so a no-op apply never asks. Bars 13-15 are ordinary visible bars and
-  never ask.
+  clear a non-empty slot. It does not compare actions, so a bar whose saved actions already match
+  still asks. Bars 13-15 are ordinary visible bars and never ask.
