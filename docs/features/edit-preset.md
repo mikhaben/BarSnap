@@ -20,11 +20,11 @@ deletes it.
 
 ## Where it lives
 
-- [NS.CreateEditorFrame](../../UI/EditorFrame.lua#L223): the `Edit Preset` window docked beside
+- [NS.CreateEditorFrame](../../UI/EditorFrame.lua#L227): the `Edit Preset` window docked beside
   the main window, and every control's handler. Edits write straight into the preset table.
-- [ShowIconPicker](../../UI/EditorFrame.lua#L62): the `Choose Icon` grid.
-- [NS.UpdateCategoryWarning](../../UI/EditorFrame.lua#L428): the all-disabled warning.
-- [Delete popup](../../UI/EditorFrame.lua#L163) and [NS.InitPresetRow](../../UI/PresetRow.lua#L26),
+- [ShowIconPicker](../../UI/EditorFrame.lua#L65): the `Choose Icon` grid.
+- [NS.UpdateCategoryWarning](../../UI/EditorFrame.lua#L432): the all-disabled warning.
+- [Delete popup](../../UI/EditorFrame.lua#L167) and [NS.InitPresetRow](../../UI/PresetRow.lua#L26),
   which shows it.
 - Bar labels and tooltips: `NS.BAR_LABELS` and `NS.BAR_TOOLTIPS` in
   [Constants.lua](../../Constants.lua#L37).
@@ -37,7 +37,8 @@ Preconditions: at least two presets saved per [Save a preset](save-preset.md).
   `Farming`. Give the second preset the same name: it becomes `Farming (2)`.
 - **Revert.** Clear the name box and press Enter, or type and press Escape. The old name returns.
 - **Icon.** Click `Change Icon`. The `Choose Icon` grid shows the preset's action icons with a check
-  on the current one. Click another; the editor icon and the row icon both change.
+  on the current one. Click another; the editor icon and the row icon both change. A battle pet
+  and a flyout (a Mage's portals, say) show their own icons.
 - **Filters.** Untick every box under `Restore categories`. `All filters disabled — nothing will
   restore!` appears. Tick one back and it goes. Unticking every box under `Action bars` shows it
   too. Hover `Bar 7 (Special)` for its slot range tooltip.
@@ -57,5 +58,7 @@ Automated: none.
   active scope's list, so a scope switch while it is open deletes nothing.
 - Bars 7-12 have generic labels because which class form uses which page varies by class, spec and
   patch. `/bs debug` shows where a character's actions really are.
+- A flyout's icon comes from its spellbook entry through `NS.GetFlyoutIcon`, because a flyout ID
+  is not a spell ID. A flyout the character no longer has shows no icon.
 - The game writes SavedVariables on `/reload` and logout, not on each click; a client crash loses
   the session's edits.

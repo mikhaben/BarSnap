@@ -19,13 +19,13 @@ preset has enabled.
 
 ## Where it lives
 
-- [NS.RequestApplyPreset](../../UI/EditorFrame.lua#L201): the combat guard, then the special-bar
+- [NS.RequestApplyPreset](../../UI/EditorFrame.lua#L205): the combat guard, then the special-bar
   popup or a direct apply.
-- [NS.GetAffectedSpecialBars](../../Engine/Restore.lua#L218): which of bars 7-12 the apply would
-  really change.
-- [NS.ApplyPreset](../../Engine/Restore.lua#L256): the per-slot walk, per-apply caches and the
+- [NS.GetAffectedSpecialBars](../../Engine/Restore.lua#L238): which of bars 7-12 the apply would
+  place an action on or clear, decided per slot by `SlotAction` like the apply itself.
+- [NS.ApplyPreset](../../Engine/Restore.lua#L257): the per-slot walk, per-apply caches and the
   summary message.
-- [SlotAction](../../Engine/Restore.lua#L209): bar filter first, then category filter.
+- [SlotAction](../../Engine/Restore.lua#L228): bar filter first, then category filter.
 - [NS.FindMacroIndex](../../Engine/Restore.lua#L34): the macro lookup chain.
 
 ## How to prove it
@@ -46,7 +46,8 @@ Preconditions: a preset saved per [Save a preset](save-preset.md); out of combat
   `... placed, 1 skipped (unavailable)`.
 - **Special-bar popup.** Turn on `Bar 11 (Dragonriding)` for a preset whose bar 11 differs from the
   current one, apply. A popup reads `Applying '<name>' will modify: Bar 11 (Dragonriding).`; `No`
-  changes nothing, `Yes` applies. With bar 11 already matching, no popup appears.
+  changes nothing, `Yes` applies. With bar 11 off, or with `Keep unlisted slots` on and no bar 11
+  actions saved, no popup appears.
 - **Combat.** Apply during combat with a training dummy. Chat warns `Leave combat first` and no bar
   changes.
 - **Proof.** `/bs debug` output before and after, from the chat log (see
@@ -56,8 +57,9 @@ Automated: none.
 
 ## Gotchas
 
-- A disabled bar and the saved slots of a disabled category both return `LEAVE_SLOT_UNTOUCHED`,
-  which is neither placed nor cleared, whatever `Keep unlisted slots` says. Legacy-preset
+- A disabled bar, the saved slots of a disabled category and an unreadable saved slot (not a
+  table, from a damaged save) all return `LEAVE_SLOT_UNTOUCHED`, which is neither placed nor
+  cleared, whatever `Keep unlisted slots` says. Legacy-preset
   migration depends on this: it turns bars above 6 off rather than guess at slots it never scanned.
 - Mount and flyout caches live for one apply and are cleared when the last retry resolves, so the
   mount journal can refilter afterwards. The macro caches build lazily, so `NS.FindMacroIndex` also
@@ -71,8 +73,10 @@ Automated: none.
 - Retries stop at `NS.RETRY_MAX`, under a hard ceiling that holds even if that constant is wrong,
   and stop if combat starts. The summary waits for every retry, so it can print a moment after the
   click.
+- A second apply while the first still has retries pending cancels those retries, so a late retry
+  cannot overwrite the newer preset's slot. The cancelled apply prints no summary.
 - The popup keeps a reference to the preset and checks on `Yes` that it is still in the active
   scope's list. A preset deleted, or a scope switched, while the popup was open is not applied.
 - A bar counts for the popup only when its filter is on and the apply would place an action or
-  clear a non-empty slot, so a no-op apply never asks. Bars 13-15 are ordinary visible bars and
-  never ask.
+  clear a non-empty slot. It does not compare actions, so a bar whose saved actions already match
+  still asks. Bars 13-15 are ordinary visible bars and never ask.

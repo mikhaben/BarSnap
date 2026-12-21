@@ -74,9 +74,18 @@ local function ValidatePresets(presets)
         NS.Warn("Preset store was corrupt (not a table) — resetting")
         return {}
     end
+    local indexes = {}
+    for key in pairs(presets) do
+        if type(key) == "number" and key >= 1 and key < math.huge and key == math.floor(key) then
+            indexes[#indexes + 1] = key
+        end
+    end
+    table.sort(indexes)
     local valid = {}
-    for i, preset in ipairs(presets) do
-        if type(preset) == "table" and type(preset.name) == "string" and preset.name ~= "" then
+    for _, i in ipairs(indexes) do
+        local preset = presets[i]
+        if type(preset) == "table" and type(preset.name) == "string" and preset.name ~= ""
+            and type(preset.actions) == "table" then
             if type(preset.filters) ~= "table" then
                 preset.filters = NS.DeepCopy(NS.DEFAULT_FILTERS)
             else
@@ -99,8 +108,12 @@ local function ValidatePresets(presets)
                     preset.barFilters[bar] = false
                 end
             end
-            if type(preset.actions) ~= "table" then
-                preset.actions = {}
+            local unreadable = 0
+            for _, action in pairs(preset.actions) do
+                if type(action) ~= "table" then unreadable = unreadable + 1 end
+            end
+            if unreadable > 0 then
+                NS.Warn("Preset '" .. preset.name .. "' has " .. unreadable .. " unreadable slot(s); applying it leaves them alone")
             end
             if preset.preserveLayout == nil then
                 preset.preserveLayout = false
@@ -113,20 +126,22 @@ local function ValidatePresets(presets)
     return valid
 end
 
-local function InitializeDatabase()
-    if not BarSnapDB then
-        BarSnapDB = NS.DeepCopy(NS.defaults)
-    else
-        BarSnapDB = MergeDefaults(BarSnapDB, NS.defaults)
+local function LoadSaved(saved, defaults)
+    if type(saved) == "table" then
+        return MergeDefaults(saved, defaults)
     end
+    if saved ~= nil then
+        NS.Warn("Saved data was corrupt (not a table) — resetting")
+    end
+    return NS.DeepCopy(defaults)
+end
+
+local function InitializeDatabase()
+    BarSnapDB = LoadSaved(BarSnapDB, NS.defaults)
     NS.db = BarSnapDB
     NS.db.presets = ValidatePresets(NS.db.presets)
 
-    if not BarSnapCharDB then
-        BarSnapCharDB = NS.DeepCopy(NS.charDefaults)
-    else
-        BarSnapCharDB = MergeDefaults(BarSnapCharDB, NS.charDefaults)
-    end
+    BarSnapCharDB = LoadSaved(BarSnapCharDB, NS.charDefaults)
     NS.charDb = BarSnapCharDB
     NS.charDb.presets = ValidatePresets(NS.charDb.presets)
 
