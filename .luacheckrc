@@ -36,7 +36,6 @@ read_globals = {
     "GetActionInfo",
     "GetActionText",
     "GetActionTexture",
-    "GetAddOnMetadata",
     "GetCursorInfo",
     "GetMacroInfo",
     "GetSpecialization",

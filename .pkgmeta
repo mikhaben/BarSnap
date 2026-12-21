@@ -35,6 +35,7 @@ ignore:
   - build.sh
   - deploy-local.sh
   - docs
+  - test
   - release-notes
   - CHANGELOG.md
   - .DS_Store

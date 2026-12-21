@@ -60,7 +60,7 @@ When you have no presets, displays "No presets yet" with an empty list.
 
 ### Icon Selection
 
-Click the icon button (top-left) to open WoW's built-in icon selector. Choose any texture to represent your preset.
+Click **Change Icon** to pick one of the icons of the preset's own actions.
 
 ### Preset Name
 
@@ -78,7 +78,7 @@ Toggle which action types restore when applying the preset:
 
 ### Bar Filters
 
-Toggle which bars are included when restoring. Disable a bar to leave all its slots untouched. Hover any checkbox for a tooltip explaining the bar's slot range and class context (e.g. Bar 7 doubles as Druid Bear form, Bar 13 maps to Blizzard's visible Action Bar 6).
+Toggle which bars are included when restoring. Disable a bar to leave all its slots untouched. Hover any checkbox for a tooltip explaining the bar's slot range and class context (e.g. Bar 13 maps to Blizzard's visible Action Bar 6).
 
 New presets default the visible action bars (1-6 and 13-15) to enabled and the class form/Dragonriding pages (7-12) to disabled — opt in to those bars per preset if you want BarSnap to manage them.
 
@@ -88,7 +88,7 @@ New presets default the visible action bars (1-6 and 13-15) to enabled and the c
 
 ### Delete Preset
 
-Click the trash icon to permanently delete a preset (cannot be undone).
+Click the trash icon on the preset's row in the main window and confirm to permanently delete it (cannot be undone).
 
 ## Tech Stack
 

@@ -1,0 +1,12 @@
+id: no-removed-wow-globals
+language: lua
+severity: error
+message: "This global is deprecated or gone on retail. Call C_Item.PickupItem, C_Item.GetItemIconByID, C_Spell.GetSpellTexture or C_AddOns.GetAddOnMetadata directly, with no fallback to the global."
+ignores:
+  - "**/Libs/**"
+rule:
+  kind: identifier
+  regex: ^(PickupItem|GetItemIcon|GetSpellTexture|GetAddOnMetadata)$
+  not:
+    inside:
+      kind: dot_index_expression
