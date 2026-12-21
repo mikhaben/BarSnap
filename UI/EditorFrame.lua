@@ -4,7 +4,7 @@ local editorFrame = nil
 local currentIndex = nil
 local iconPickerFrame = nil
 
-local function GetActionIcon(action)
+local function GetActionIcon(action, flyoutIcons)
     if type(action) ~= "table" or not action.type then return nil end
     local t = action.type
     local id = action.id
@@ -23,7 +23,10 @@ local function GetActionIcon(action)
         local _, _, icon = C_ToyBox.GetToyInfo(id)
         return icon
     elseif t == "flyout" and id then
-        return NS.GetFlyoutIcon(id)
+        if flyoutIcons[id] == nil then
+            flyoutIcons[id] = NS.GetFlyoutIcon(id) or false
+        end
+        return flyoutIcons[id] or nil
     elseif t == "equipmentset" and action.name and C_EquipmentSet then
         local setID = C_EquipmentSet.GetEquipmentSetID(action.name)
         if setID then
@@ -68,10 +71,11 @@ local function ShowIconPicker()
 
     local icons = {}
     local seen = {}
+    local flyoutIcons = {}
     for slot = NS.SLOT_MIN, NS.SLOT_MAX do
         local action = preset.actions[slot]
         if action then
-            local icon = GetActionIcon(action)
+            local icon = GetActionIcon(action, flyoutIcons)
             if icon and not seen[icon] then
                 seen[icon] = true
                 icons[#icons + 1] = icon

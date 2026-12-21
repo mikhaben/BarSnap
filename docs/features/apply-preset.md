@@ -19,7 +19,7 @@ preset has enabled.
 
 ## Where it lives
 
-- [NS.RequestApplyPreset](../../UI/EditorFrame.lua#L201): the combat guard, then the special-bar
+- [NS.RequestApplyPreset](../../UI/EditorFrame.lua#L205): the combat guard, then the special-bar
   popup or a direct apply.
 - [NS.GetAffectedSpecialBars](../../Engine/Restore.lua#L238): which of bars 7-12 the apply would
   place an action on or clear, decided per slot by `SlotAction` like the apply itself.

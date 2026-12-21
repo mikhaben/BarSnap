@@ -20,11 +20,11 @@ deletes it.
 
 ## Where it lives
 
-- [NS.CreateEditorFrame](../../UI/EditorFrame.lua#L223): the `Edit Preset` window docked beside
+- [NS.CreateEditorFrame](../../UI/EditorFrame.lua#L227): the `Edit Preset` window docked beside
   the main window, and every control's handler. Edits write straight into the preset table.
-- [ShowIconPicker](../../UI/EditorFrame.lua#L62): the `Choose Icon` grid.
-- [NS.UpdateCategoryWarning](../../UI/EditorFrame.lua#L428): the all-disabled warning.
-- [Delete popup](../../UI/EditorFrame.lua#L163) and [NS.InitPresetRow](../../UI/PresetRow.lua#L26),
+- [ShowIconPicker](../../UI/EditorFrame.lua#L65): the `Choose Icon` grid.
+- [NS.UpdateCategoryWarning](../../UI/EditorFrame.lua#L432): the all-disabled warning.
+- [Delete popup](../../UI/EditorFrame.lua#L167) and [NS.InitPresetRow](../../UI/PresetRow.lua#L26),
   which shows it.
 - Bar labels and tooltips: `NS.BAR_LABELS` and `NS.BAR_TOOLTIPS` in
   [Constants.lua](../../Constants.lua#L37).
