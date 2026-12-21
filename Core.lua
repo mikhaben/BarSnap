@@ -76,7 +76,8 @@ local function ValidatePresets(presets)
     end
     local valid = {}
     for i, preset in ipairs(presets) do
-        if type(preset) == "table" and type(preset.name) == "string" and preset.name ~= "" then
+        if type(preset) == "table" and type(preset.name) == "string" and preset.name ~= ""
+            and type(preset.actions) == "table" then
             if type(preset.filters) ~= "table" then
                 preset.filters = NS.DeepCopy(NS.DEFAULT_FILTERS)
             else
@@ -98,9 +99,6 @@ local function ValidatePresets(presets)
                 if preset.barFilters[bar] == nil then
                     preset.barFilters[bar] = false
                 end
-            end
-            if type(preset.actions) ~= "table" then
-                preset.actions = {}
             end
             local unreadable = 0
             for _, action in pairs(preset.actions) do

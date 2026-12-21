@@ -18,7 +18,7 @@ window.
 ## Where it lives
 
 - [NS.DebugScan](../../Engine/Scanner.lua#L122): the dump.
-- [Slash handler](../../Core.lua#L191): `debug` versus toggling the window.
+- [Slash handler](../../Core.lua#L189): `debug` versus toggling the window.
 - [NS.InitializeSettings](../../UI/Settings.lua#L6): the settings panel; its version comes from
   the TOC through `C_AddOns.GetAddOnMetadata`.
 
