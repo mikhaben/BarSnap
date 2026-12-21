@@ -23,7 +23,7 @@ preset has enabled.
   popup or a direct apply.
 - [NS.GetAffectedSpecialBars](../../Engine/Restore.lua#L237): which of bars 7-12 the apply would
   place an action on or clear, decided per slot by `SlotAction` like the apply itself.
-- [NS.ApplyPreset](../../Engine/Restore.lua#L275): the per-slot walk, per-apply caches and the
+- [NS.ApplyPreset](../../Engine/Restore.lua#L256): the per-slot walk, per-apply caches and the
   summary message.
 - [SlotAction](../../Engine/Restore.lua#L228): bar filter first, then category filter.
 - [NS.FindMacroIndex](../../Engine/Restore.lua#L34): the macro lookup chain.
