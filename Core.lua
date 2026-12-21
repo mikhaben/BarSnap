@@ -102,15 +102,12 @@ local function ValidatePresets(presets)
             if type(preset.actions) ~= "table" then
                 preset.actions = {}
             end
-            local dropped = 0
-            for slot, action in pairs(preset.actions) do
-                if type(action) ~= "table" then
-                    preset.actions[slot] = nil
-                    dropped = dropped + 1
-                end
+            local unreadable = 0
+            for _, action in pairs(preset.actions) do
+                if type(action) ~= "table" then unreadable = unreadable + 1 end
             end
-            if dropped > 0 then
-                NS.Warn("Dropped " .. dropped .. " corrupt slot(s) from preset '" .. preset.name .. "'")
+            if unreadable > 0 then
+                NS.Warn("Preset '" .. preset.name .. "' has " .. unreadable .. " unreadable slot(s); applying it leaves them alone")
             end
             if preset.preserveLayout == nil then
                 preset.preserveLayout = false

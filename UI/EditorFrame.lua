@@ -5,7 +5,7 @@ local currentIndex = nil
 local iconPickerFrame = nil
 
 local function GetActionIcon(action)
-    if not action or not action.type then return nil end
+    if type(action) ~= "table" or not action.type then return nil end
     local t = action.type
     local id = action.id
 

@@ -228,7 +228,8 @@ local LEAVE_SLOT_UNTOUCHED = "skip"
 local function SlotAction(preset, slot, bar)
     if preset.barFilters and preset.barFilters[bar] == false then return LEAVE_SLOT_UNTOUCHED end
     local action = preset.actions[slot]
-    if not action then return nil end
+    if action == nil then return nil end
+    if type(action) ~= "table" then return LEAVE_SLOT_UNTOUCHED end
     local fk = NS.TYPE_MAP[action.type]
     if fk and preset.filters and preset.filters[fk] == false then return LEAVE_SLOT_UNTOUCHED end
     return action

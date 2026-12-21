@@ -21,9 +21,9 @@ preset has enabled.
 
 - [NS.RequestApplyPreset](../../UI/EditorFrame.lua#L201): the combat guard, then the special-bar
   popup or a direct apply.
-- [NS.GetAffectedSpecialBars](../../Engine/Restore.lua#L237): which of bars 7-12 the apply would
+- [NS.GetAffectedSpecialBars](../../Engine/Restore.lua#L238): which of bars 7-12 the apply would
   place an action on or clear, decided per slot by `SlotAction` like the apply itself.
-- [NS.ApplyPreset](../../Engine/Restore.lua#L256): the per-slot walk, per-apply caches and the
+- [NS.ApplyPreset](../../Engine/Restore.lua#L257): the per-slot walk, per-apply caches and the
   summary message.
 - [SlotAction](../../Engine/Restore.lua#L228): bar filter first, then category filter.
 - [NS.FindMacroIndex](../../Engine/Restore.lua#L34): the macro lookup chain.
@@ -57,8 +57,9 @@ Automated: none.
 
 ## Gotchas
 
-- A disabled bar and the saved slots of a disabled category both return `LEAVE_SLOT_UNTOUCHED`,
-  which is neither placed nor cleared, whatever `Keep unlisted slots` says. Legacy-preset
+- A disabled bar, the saved slots of a disabled category and an unreadable saved slot (not a
+  table, from a damaged save) all return `LEAVE_SLOT_UNTOUCHED`, which is neither placed nor
+  cleared, whatever `Keep unlisted slots` says. Legacy-preset
   migration depends on this: it turns bars above 6 off rather than guess at slots it never scanned.
 - Mount and flyout caches live for one apply and are cleared when the last retry resolves, so the
   mount journal can refilter afterwards. The macro caches build lazily, so `NS.FindMacroIndex` also
