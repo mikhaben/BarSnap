@@ -15,10 +15,10 @@ toggles which list the window shows; saves, edits, deletes and applies act on th
 ## Where it lives
 
 - [Scope button handler](../../UI/MainFrame.lua#L36): toggles and relabels.
-- [NS.SetActiveScope](../../Core.lua#L145): stores the scope per character, closes the editor and
+- [NS.SetActiveScope](../../Core.lua#L160): stores the scope per character, closes the editor and
   hides an open special-bar popup before the list changes.
-- [NS.GetActivePresets](../../Core.lua#L153): the one accessor every module uses for the list.
-- [InitializeDatabase](../../Core.lua#L116): `BarSnapDB` (account) and `BarSnapCharDB`
+- [NS.GetActivePresets](../../Core.lua#L168): the one accessor every module uses for the list.
+- [InitializeDatabase](../../Core.lua#L139): `BarSnapDB` (account) and `BarSnapCharDB`
   (character, with `scope`), defaults merged and presets validated at `PLAYER_LOGIN`.
 
 ## How to prove it
@@ -42,3 +42,10 @@ Automated: none.
 
 - A character BarSnap has not seen starts on its own, empty, character scope, so the global presets
   look missing until the player toggles.
+- A `BarSnapDB` or `BarSnapCharDB` that is not a table, from a hand-edited or damaged save, is
+  reset with a chat warning, so the addon still loads. A preset slot that is not a table stays in
+  the save as it is; login warns how many such slots a preset has, and applying it leaves those
+  slots alone instead of clearing them. A preset without an `actions` table is skipped at login
+  with a warning rather than treated as an empty capture, which would clear the bars. A real
+  capture of empty bars is still an empty table and still clears. A gap in a saved preset list
+  keeps the presets after it; login closes the gap in their saved order.

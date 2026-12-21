@@ -64,9 +64,8 @@ local function BuildMountCache()
     return cache
 end
 
-local function BuildFlyoutCache()
-    local cache = {}
-    if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines) then return cache end
+local function ForEachSpellBookFlyout(visit)
+    if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines) then return end
     local numTabs = C_SpellBook.GetNumSpellBookSkillLines() or 0
     for tab = 1, numTabs do
         local tabInfo = C_SpellBook.GetSpellBookSkillLineInfo(tab)
@@ -74,12 +73,30 @@ local function BuildFlyoutCache()
             for i = tabInfo.itemIndexOffset + 1, tabInfo.itemIndexOffset + tabInfo.numSpellBookItems do
                 local itemInfo = C_SpellBook.GetSpellBookItemInfo(i, Enum.SpellBookSpellBank.Player)
                 if itemInfo and itemInfo.itemType == Enum.SpellBookItemType.Flyout then
-                    cache[itemInfo.actionID] = i
+                    if visit(itemInfo, i) then return end
                 end
             end
         end
     end
+end
+
+local function BuildFlyoutCache()
+    local cache = {}
+    ForEachSpellBookFlyout(function(itemInfo, index)
+        cache[itemInfo.actionID] = index
+    end)
     return cache
+end
+
+function NS.GetFlyoutIcon(flyoutID)
+    local icon = nil
+    ForEachSpellBookFlyout(function(itemInfo)
+        if itemInfo.actionID == flyoutID then
+            icon = itemInfo.iconID
+            return true
+        end
+    end)
+    return icon
 end
 
 local function PlaceActionImpl(slot, action)
@@ -172,7 +189,9 @@ end
 
 local SAFETY_MAX = 10
 
-local function PlaceWithRetry(slot, action, attempt, callback)
+local applyGeneration = 0
+
+local function PlaceWithRetry(slot, action, attempt, callback, generation)
     attempt = attempt or 1
 
     if attempt > SAFETY_MAX then
@@ -187,11 +206,11 @@ local function PlaceWithRetry(slot, action, attempt, callback)
 
     if attempt < NS.RETRY_MAX then
         C_Timer.After(NS.RETRY_INTERVAL, function()
-            if InCombatLockdown() then
+            if InCombatLockdown() or generation ~= applyGeneration then
                 if callback then callback(false) end
                 return
             end
-            PlaceWithRetry(slot, action, attempt + 1, callback)
+            PlaceWithRetry(slot, action, attempt + 1, callback, generation)
         end)
     else
         if callback then callback(false) end
@@ -209,44 +228,26 @@ local LEAVE_SLOT_UNTOUCHED = "skip"
 local function SlotAction(preset, slot, bar)
     if preset.barFilters and preset.barFilters[bar] == false then return LEAVE_SLOT_UNTOUCHED end
     local action = preset.actions[slot]
-    if not action then return nil end
+    if action == nil then return nil end
+    if type(action) ~= "table" then return LEAVE_SLOT_UNTOUCHED end
     local fk = NS.TYPE_MAP[action.type]
     if fk and preset.filters and preset.filters[fk] == false then return LEAVE_SLOT_UNTOUCHED end
     return action
 end
 
 function NS.GetAffectedSpecialBars(preset)
-    if not preset or not preset.barFilters then return nil end
+    if not preset or not preset.barFilters or not preset.actions then return nil end
 
     local affected = nil
     for bar = 7, 12 do
-        if preset.barFilters[bar] ~= false then
-            local slotMin = (bar - 1) * NS.SLOTS_PER_BAR + 1
-            local slotMax = bar * NS.SLOTS_PER_BAR
-            local affects = false
-
-            if preset.actions then
-                for slot = slotMin, slotMax do
-                    local action = preset.actions[slot]
-                    if action then
-                        local fk = NS.TYPE_MAP[action.type]
-                        if not (fk and preset.filters and preset.filters[fk] == false) then
-                            affects = true
-                            break
-                        end
-                    end
-                end
-            end
-
-            if not affects and not preset.preserveLayout then
-                for slot = slotMin, slotMax do
-                    if not (preset.actions and preset.actions[slot]) and GetActionInfo(slot) then affects = true; break end
-                end
-            end
-
-            if affects then
+        for slot = (bar - 1) * NS.SLOTS_PER_BAR + 1, bar * NS.SLOTS_PER_BAR do
+            local outcome = SlotAction(preset, slot, bar)
+            local places = outcome ~= nil and outcome ~= LEAVE_SLOT_UNTOUCHED
+            local clears = outcome == nil and not preset.preserveLayout and GetActionInfo(slot) ~= nil
+            if places or clears then
                 affected = affected or {}
                 affected[#affected + 1] = bar
+                break
             end
         end
     end
@@ -261,6 +262,9 @@ function NS.ApplyPreset(preset)
         return
     end
 
+    applyGeneration = applyGeneration + 1
+    local generation = applyGeneration
+
     mountCache = BuildMountCache()
     flyoutCache = BuildFlyoutCache()
     BuildMacroCaches()
@@ -272,6 +276,7 @@ function NS.ApplyPreset(preset)
     local function onComplete()
         pending = pending - 1
         if pending > 0 then return end
+        if generation ~= applyGeneration then return end
 
         mountCache = nil
         flyoutCache = nil
@@ -299,7 +304,7 @@ function NS.ApplyPreset(preset)
                 if success then placed = placed + 1
                 else skipped = skipped + 1 end
                 onComplete()
-            end)
+            end, generation)
         end
     end
 
